@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>德州扑克</title>
+    <meta name="description" content="在线德州扑克多人对战游戏">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #0d1b2a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ========== 登录页面 ========== */
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px 32px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-card h1 {
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffd54f, #ff8a65);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .login-card .subtitle {
+            color: #78909c;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            outline: none;
+            margin-bottom: 12px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .login-card input:focus {
+            border-color: #66bb6a;
+        }
+
+        .login-card input::placeholder {
+            color: #78909c;
+        }
+
+        .login-card .ws-input {
+            font-size: 13px;
+            color: #90a4ae;
+        }
+
+        .login-card select {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            /* 采用自定义下拉箭头 */
+            background: rgba(255, 255, 255, 0.08) url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 16px center;
+            background-size: 16px;
+            color: white;
+            outline: none;
+            margin-bottom: 12px;
+            font-family: inherit;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .login-card select:focus {
+            border-color: #66bb6a;
+            background-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 3px rgba(102, 187, 106, 0.2);
+        }
+
+        .login-card select option {
+            /* 保证在不同浏览器中下拉菜单不会是白色背景白色字 */
+            background-color: #1b263b;
+            color: white;
+            padding: 10px;
+        }
+
+        .login-card button {
+            width: 100%;
+            padding: 14px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #43a047, #2e7d32);
+            color: white;
+            cursor: pointer;
+            margin-top: 12px;
+            font-family: inherit;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+
+        .login-card button:active {
+            transform: scale(0.97);
+        }
+
+        .login-card button:hover {
+            box-shadow: 0 4px 20px rgba(67, 160, 71, 0.4);
+        }
+
+        /* ========== 游戏页面 ========== */
+        #game-screen {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            max-height: 100dvh;
+        }
+
+        /* 顶部信息栏 */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .phase-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .pot-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: rgba(255, 215, 0, 0.15);
+            color: #ffd54f;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* 游戏区域 */
+        .game-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: visible; /* 改为可见，避免切掉超出的气泡 */
+            position: relative;
+        }
+
+        /* 对手区域 */
+        .opponents-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 10px;
+            min-height: 80px;
+        }
+
+        .player-card {
+            background: rgba(30, 30, 50, 0.8);
+            border: 2px solid #455a64;
+            border-radius: 14px;
+            padding: 8px 12px;
+            min-width: 120px;
+            max-width: 160px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .player-card.active-turn {
+            border-color: #66bb6a;
+            background: rgba(40, 80, 40, 0.8);
+            box-shadow: 0 0 15px rgba(102, 187, 106, 0.3);
+        }
+
+        .player-card.has-bubble {
+            z-index: 999;
+        }
+
+        .player-card.folded {
+            opacity: 0.4;
+            border-color: #616161;
+        }
+
+        .player-card .p-name {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .player-card .p-chips {
+            font-size: 11px;
+            color: #ffd54f;
+        }
+
+        .player-card .p-bet {
+            font-size: 10px;
+            color: #81c784;
+        }
+
+        .player-card .p-cards {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            margin: 4px 0;
+        }
+
+        /* 扑克牌 */
+        .card {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 50px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1.5px solid #ddd;
+            background: white;
+            color: #212121;
+            transition: all 0.3s ease;
+        }
+
+        .card.red {
+            color: #d32f2f;
+        }
+
+        .card.back {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: #5c6bc0;
+            border-color: #3949ab;
+            font-size: 18px;
+        }
+
+        .card.community {
+            width: 48px;
+            height: 66px;
+            font-size: 16px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ===== 开牌动画 ===== */
+
+        /* 公共牌逐张飞入动画 */
+        .card.card-deal-in {
+            animation: cardDealIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+        }
+
+        @keyframes cardDealIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-40px) scale(0.3) rotateY(90deg);
+            }
+            60% {
+                opacity: 1;
+                transform: translateY(5px) scale(1.08) rotateY(-10deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotateY(0deg);
+            }
+        }
+
+        /* 3D 翻牌动画 - 从牌背翻到牌面 */
+        .card.card-flip {
+            animation: cardFlip 0.7s ease-in-out both;
+        }
+
+        @keyframes cardFlip {
+            0% {
+                transform: rotateY(180deg) scale(0.8);
+                background: linear-gradient(135deg, #1a237e, #283593);
+                color: transparent;
+                border-color: #3949ab;
+            }
+            45% {
+                transform: rotateY(90deg) scale(1.1);
+                background: linear-gradient(135deg, #1a237e, #283593);
+                color: transparent;
+            }
+            55% {
+                transform: rotateY(70deg) scale(1.1);
+                color: inherit;
+            }
+            100% {
+                transform: rotateY(0deg) scale(1);
+                background: white;
+                border-color: #ddd;
+            }
+        }
+
+        .card.card-flip.red {
+            animation: cardFlipRed 0.7s ease-in-out both;
+        }
+
+        @keyframes cardFlipRed {
+            0% {
+                transform: rotateY(180deg) scale(0.8);
+                background: linear-gradient(135deg, #1a237e, #283593);
+                color: transparent;
+                border-color: #3949ab;
+            }
+            45% {
+                transform: rotateY(90deg) scale(1.1);
+                background: linear-gradient(135deg, #1a237e, #283593);
+                color: transparent;
+            }
+            55% {
+                transform: rotateY(70deg) scale(1.1);
+                color: #d32f2f;
+            }
+            100% {
+                transform: rotateY(0deg) scale(1);
+                background: white;
+                border-color: #ddd;
+                color: #d32f2f;
+            }
+        }
+
+        /* 摊牌时牌的发光脉冲 */
+        .card.card-showdown-glow {
+            animation: showdownGlow 1.5s ease-in-out infinite alternate;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+        }
+
+        @keyframes showdownGlow {
+            0% {
+                box-shadow: 0 0 6px rgba(255, 215, 0, 0.4), 0 0 12px rgba(255, 215, 0, 0.2);
+                border-color: #ffd54f;
+            }
+            100% {
+                box-shadow: 0 0 14px rgba(255, 215, 0, 0.8), 0 0 28px rgba(255, 215, 0, 0.3);
+                border-color: #ffab00;
+            }
+        }
+
+        /* 摊牌闪光横条 */
+        .showdown-flash {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 250;
+            animation: flashBoom 0.8s ease-out both;
+        }
+
+        @keyframes flashBoom {
+            0% {
+                background: rgba(255, 215, 0, 0.5);
+            }
+            100% {
+                background: transparent;
+            }
+        }
+
+        /* 玩家卡片在 showdown 时的高亮 */
+        .player-card.showdown-reveal {
+            border-color: #ffd54f !important;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4) !important;
+            animation: playerReveal 0.6s ease-out both;
+        }
+
+        @keyframes playerReveal {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 rgba(255, 215, 0, 0);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+            }
+        }
+
+        /* 桌面 */
+        .table-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .poker-table {
+            background: radial-gradient(ellipse at center, #2E7D32 0%, #1B5E20 60%, #0D3B0F 100%);
+            border: 4px solid #4E342E;
+            border-radius: 60px;
+            padding: 16px 8px;
+            width: 100%;
+            max-width: 500px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), inset 0 0 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .table-label {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 16px;
+        }
+
+        .community-cards {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            flex-wrap: nowrap;
+        }
+
+        .card-slot {
+            padding: 3px;
+            border: 2px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        /* 自己的区域 */
+        .my-area {
+            padding: 8px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .my-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .my-info .my-name {
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .my-info .my-chips {
+            color: #ffd54f;
+            font-size: 14px;
+        }
+
+        .my-cards {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .my-cards .card {
+            width: 52px;
+            height: 72px;
+            font-size: 18px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ===== 聊天气泡 ===== */
+        .player-card, .my-area {
+            position: relative;
+        }
+
+        .chat-bubble {
+            position: absolute;
+            bottom: calc(100% + 12px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #4a90d9, #357abd);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            max-width: 180px;
+            word-break: break-all;
+            white-space: normal;
+            text-align: center;
+            z-index: 9999;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+            animation: bubbleIn 0.3s ease forwards;
+            pointer-events: none;
+        }
+
+        .chat-bubble::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: #357abd;
+        }
+
+        .chat-bubble.my-bubble {
+            bottom: auto;
+            top: calc(100% + 8px);
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+        }
+
+        .chat-bubble.my-bubble::after {
+            top: auto;
+            bottom: 100%;
+            border-top-color: transparent;
+            border-bottom-color: #43a047;
+        }
+
+        .chat-bubble.bubble-out {
+            animation: bubbleOut 0.3s ease forwards;
+        }
+
+        @keyframes bubbleIn {
+            from { opacity: 0; transform: translateX(-50%) scale(0.6) translateY(8px); }
+            to   { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+        }
+
+        @keyframes bubbleOut {
+            from { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+            to   { opacity: 0; transform: translateX(-50%) scale(0.6) translateY(8px); }
+        }
+
+        /* 操作按钮 */
+        .action-bar {
+            display: flex;
+            gap: 8px;
+            padding: 10px 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* ===== 结算公告面板 ===== */
+        .game-result-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeInOverlay 0.4s ease;
+        }
+        .game-result-overlay.hidden { display: none; }
+
+        @keyframes fadeInOverlay {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .result-panel {
+            position: relative;
+            background: linear-gradient(135deg, rgba(20, 30, 50, 0.95), rgba(30, 50, 80, 0.95));
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 24px 28px;
+            min-width: 360px;
+            max-width: 520px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6), 0 0 60px rgba(255, 215, 0, 0.1);
+            backdrop-filter: blur(12px);
+        }
+
+        .result-close-btn {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ccc;
+            font-size: 18px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .result-close-btn:hover {
+            background: rgba(255, 80, 80, 0.3);
+            color: #fff;
+            border-color: rgba(255, 80, 80, 0.5);
+        }
+
+        .result-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffd700;
+            margin-bottom: 16px;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .result-community {
+            text-align: center;
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #aaa;
+        }
+        .result-community .card {
+            font-size: 18px;
+        }
+
+        .result-player {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.3s;
+        }
+
+        .result-player.winner {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.12), rgba(255, 180, 0, 0.08));
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            box-shadow: 0 0 16px rgba(255, 215, 0, 0.15);
+        }
+
+        .result-player.fold {
+            opacity: 0.5;
+        }
+
+        .result-player-name {
+            font-weight: 700;
+            color: #e0e0e0;
+            min-width: 70px;
+        }
+        .result-player.winner .result-player-name {
+            color: #ffd700;
+        }
+
+        .result-player-cards {
+            display: flex;
+            gap: 4px;
+        }
+        .result-player-cards .card {
+            font-size: 16px;
+            padding: 2px 5px;
+        }
+
+        .result-hand-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #4dc9f6;
+            flex: 1;
+            text-align: right;
+        }
+        .result-player.winner .result-hand-name {
+            color: #ffd700;
+        }
+
+        .result-win-amount {
+            font-size: 13px;
+            font-weight: 700;
+            color: #66bb6a;
+            white-space: nowrap;
+        }
+
+        .result-lose-amount {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ef5350;
+            white-space: nowrap;
+        }
+
+        .result-chips {
+            font-size: 11px;
+            color: #888;
+            white-space: nowrap;
+        }
+
+
+        .action-btn {
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.15s;
+            min-width: 60px;
+        }
+
+        .action-btn:active {
+            transform: scale(0.93);
+        }
+
+        .action-btn:disabled {
+            background: #424242 !important;
+            color: #757575 !important;
+            cursor: not-allowed;
+        }
+
+        .btn-fold { background: linear-gradient(135deg, #e53935, #c62828); }
+        .btn-check { background: linear-gradient(135deg, #1e88e5, #1565c0); }
+        .btn-call { background: linear-gradient(135deg, #43a047, #2e7d32); }
+        .btn-raise { background: linear-gradient(135deg, #ef6c00, #e65100); }
+        .btn-allin { background: linear-gradient(135deg, #ff1744, #d50000); box-shadow: 0 0 12px rgba(255, 23, 68, 0.4); }
+        .btn-start { background: linear-gradient(135deg, #66bb6a, #43a047); }
+        .btn-new-round { background: linear-gradient(135deg, #8e24aa, #6a1b9a); }
+
+        .raise-input {
+            width: 80px;
+            padding: 10px;
+            font-size: 14px;
+            border: 2px solid #555;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            outline: none;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .raise-input:focus {
+            border-color: #ef6c00;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 聊天面板（可折叠） */
+        .chat-toggle {
+            position: fixed;
+            bottom: 140px;
+            right: 12px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1e88e5, #1565c0);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 55vh;
+            background: rgba(10, 15, 30, 0.97);
+            border-top: 2px solid #37474f;
+            border-radius: 20px 20px 0 0;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .chat-panel.open {
+            transform: translateY(0);
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .chat-header h3 {
+            font-size: 15px;
+        }
+
+        .chat-close {
+            background: none;
+            border: none;
+            color: #78909c;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 16px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .chat-messages .sys-msg {
+            color: #ffb74d;
+        }
+
+        .chat-messages .user-msg b {
+            color: #90caf9;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 8px;
+            padding: 10px 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 10px 14px;
+            font-size: 14px;
+            border: 1px solid #455a64;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .chat-input-area button {
+            padding: 10px 18px;
+            font-size: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #1565c0;
+            color: white;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* 玩家列表 */
+        .player-list-bar {
+            display: flex;
+            gap: 8px;
+            padding: 6px 12px;
+            overflow-x: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .player-list-bar .pl-item {
+            flex-shrink: 0;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            white-space: nowrap;
+        }
+
+        .player-list-bar .pl-item.owner {
+            background: rgba(255, 215, 0, 0.15);
+            color: #ffd54f;
+        }
+
+        /* 通知消息 */
+        .notification {
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 24px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.85);
+            color: #ffd54f;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 300;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .notification.show {
+            opacity: 1;
+        }
+
+        /* 平板/桌面适配 */
+        @media (min-width: 768px) {
+            .poker-table {
+                max-width: 600px;
+                min-height: 160px;
+                padding: 30px;
+                border-radius: 80px;
+            }
+
+            .card.community {
+                width: 60px;
+                height: 84px;
+                font-size: 20px;
+            }
+
+            .my-cards .card {
+                width: 64px;
+                height: 88px;
+                font-size: 22px;
+            }
+
+            .player-card {
+                min-width: 140px;
+                padding: 10px 16px;
+            }
+
+            .action-btn {
+                padding: 12px 24px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ========== 登录页面 ========== -->
+<div id="login-screen">
+    <div class="login-card">
+        <h1>🃏 德州扑克</h1>
+        <p class="subtitle">多人在线对战</p>
+        <input type="text" id="input-name" placeholder="输入你的昵称" maxlength="12" autocomplete="off">
+        <select id="input-room">
+            <!-- JavaScript 动态生成 1-20 号房间 -->
+        </select>
+        <input type="text" id="input-ws" style="display: none;" placeholder="服务器地址 (如 ws://IP:8765)" class="ws-input" autocomplete="off">
+        <button onclick="joinGame()">加入游戏</button>
+        <script>
+            const roomSelect = document.getElementById("input-room");
+            for (let i = 1; i <= 20; i++) {
+                const opt = document.createElement("option");
+                opt.value = i;
+                opt.textContent = `${i}号房间`;
+                roomSelect.appendChild(opt);
+            }
+            
+            // 获取房间人数信息
+            function fetchRoomInfo() {
+                fetch('/room_info')
+                    .then(r => r.json())
+                    .then(data => {
+                        for (let i = 1; i <= 20; i++) {
+                            const count = data[i] || data[String(i)] || 0;
+                            const opt = roomSelect.options[i-1];
+                            opt.textContent = `${i}号房间 ${count > 0 ? '(' + count + '人)' : ''}`;
+                        }
+                    })
+                    .catch(e => console.log('获取房间人数失败', e));
+            }
+
+            // 初始获取并每隔3秒刷新一次人数
+            fetchRoomInfo();
+            setInterval(fetchRoomInfo, 3000);
+        </script>
+    </div>
+</div>
+
+<!-- ========== 游戏页面 ========== -->
+<div id="game-screen">
+    <!-- 顶部 -->
+    <div class="top-bar">
+        <span class="phase-badge" id="phase-label">等待开始</span>
+        <span class="pot-badge" id="pot-label">💰 奖池: 0</span>
+    </div>
+
+    <!-- 玩家列表 -->
+    <div class="player-list-bar" id="player-list-bar"></div>
+
+    <!-- 游戏区域 -->
+    <div class="game-area">
+        <!-- 对手 -->
+        <div class="opponents-area" id="opponents-area"></div>
+
+        <!-- 桌面 -->
+        <div class="table-area">
+            <div class="poker-table">
+                <div class="table-label" id="table-label">🃏 德州扑克</div>
+                <div class="community-cards" id="community-cards"></div>
+            </div>
+        </div>
+
+        <!-- 自己 -->
+        <div class="my-area" id="my-area" data-player-name="">
+            <div class="my-info">
+                <span class="my-name" id="my-name"></span>
+                <span class="my-chips" id="my-chips">💰 1000</span>
+                <span class="p-bet" id="my-bet"></span>
+            </div>
+            <div class="my-cards" id="my-cards"></div>
+        </div>
+    </div>
+
+    <!-- 结算公告面板 -->
+    <div id="game-result-overlay" class="game-result-overlay hidden">
+        <div class="result-panel" id="result-panel">
+            <button class="result-close-btn" onclick="hideGameResult()" title="关闭">✕</button>
+            <div class="result-title">🏆 本局结算</div>
+            <div class="result-community" id="result-community"></div>
+            <div id="result-players"></div>
+        </div>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="action-bar" id="action-bar">
+        <button class="action-btn btn-start hidden" id="btn-start" onclick="startGame()">🎮 开始</button>
+        <button class="action-btn btn-fold hidden" id="btn-fold" onclick="sendAction('fold')">🚫 弃牌</button>
+        <button class="action-btn btn-check hidden" id="btn-check" onclick="sendAction('check')">✋ 过牌</button>
+        <button class="action-btn btn-call hidden" id="btn-call" onclick="sendAction('call')">✅ 跟注</button>
+        <input type="number" class="raise-input hidden" id="raise-input" placeholder="金额" min="1">
+        <button class="action-btn btn-raise hidden" id="btn-raise" onclick="doRaise()">💰 加注</button>
+        <button class="action-btn btn-allin hidden" id="btn-allin" onclick="sendAction('allin')">🔥 ALL IN</button>
+        <button class="action-btn btn-new-round hidden" id="btn-new-round" onclick="newRound()">🔄 下一局</button>
+    </div>
+
+    <!-- 聊天按钮 -->
+    <button class="chat-toggle" id="chat-toggle" onclick="toggleChat()">💬</button>
+
+    <!-- 聊天面板 -->
+    <div class="chat-panel" id="chat-panel">
+        <div class="chat-header">
+            <h3>💬 聊天室</h3>
+            <button class="chat-close" onclick="toggleChat()">✕</button>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-area" style="flex-direction: column; gap: 8px;">
+            <div style="display: flex; width: 100%; gap: 8px;">
+                <input type="text" id="chat-input" placeholder="输入聊天内容..." autocomplete="off" style="flex:1;">
+                <button onclick="sendChat()" style="white-space: nowrap;">发送</button>
+            </div>
+            <div style="display: flex; width: 100%; gap: 8px;">
+                <select id="audio-select" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #455a64; background: rgba(30,30,50,0.8); color: white; outline: none; font-size: 14px;">
+                    <option value="">▶ 选择气氛语音...</option>
+                </select>
+                <script>
+                    const audioList = ["我要验牌", "来、开牌", "给我擦皮鞋", "赌神开场bgm", "牌没有问题", "就这", "哈哈"];
+                    const audioSelect = document.getElementById("audio-select");
+                    for (let i = 0; i < audioList.length; i++) {
+                        const option = document.createElement("option");
+                        option.value = `video/${audioList[i]}.mp3`;
+                        option.textContent = audioList[i];
+                        audioSelect.appendChild(option);
+                    }
+                </script>
+                <button onclick="sendAudio()" style="white-space: nowrap; background: linear-gradient(135deg, #8e24aa, #5e35b1);">播放</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 通知 -->
+<div class="notification" id="notification"></div>
+
+<script>
+    // ========== 全局状态 ==========
+    let ws = null;
+    let playerName = '';
+    let isOwner = false;
+    let myTurn = false;
+    let gamePhase = 'waiting';
+    let prevCommunityCount = 0;
+    let currentMaxBet = 0;  // 当前轮最大下注
+    let currentBigBlind = 20;  // 大盲注
+    // 记录每个玩家上一次的手牌状态，用于检测翻牌
+    let prevHandStates = {};
+
+    // 自动检测 WebSocket 地址
+    const defaultWsUrl = `ws://${location.hostname}:8765`;
+
+    window.onload = () => {
+        const savedWsUrl = localStorage.getItem('dezhou_ws_url');
+        const savedName = localStorage.getItem('dezhou_player_name');
+        
+        document.getElementById('input-ws').value = savedWsUrl || defaultWsUrl;
+        if (savedName) {
+            document.getElementById('input-name').value = savedName;
+        }
+
+        // 回车加入
+        document.getElementById('input-name').addEventListener('keydown', e => {
+            if (e.key === 'Enter') joinGame();
+        });
+        document.getElementById('chat-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter') sendChat();
+        });
+    };
+
+    // ========== 连接 ==========
+    let wsUrl = '';
+    let reconnectTimer = null;
+    let reconnectAttempts = 0;
+    const MAX_RECONNECT_ATTEMPTS = 20;
+    const BASE_RECONNECT_DELAY = 2000; // 2秒
+    const MAX_RECONNECT_DELAY = 30000; // 30秒
+    let intentionalClose = false;
+
+    function joinGame() {
+        playerName = document.getElementById('input-name').value.trim();
+        if (!playerName) {
+            playerName = '玩家_' + Math.floor(Math.random() * 1000);
+        }
+        wsUrl = document.getElementById('input-ws').value.trim() || defaultWsUrl;
+        
+        // 记住信息
+        localStorage.setItem('dezhou_player_name', playerName);
+        localStorage.setItem('dezhou_ws_url', wsUrl);
+        
+        intentionalClose = false;
+        reconnectAttempts = 0;
+        connectWS();
+    }
+
+    function connectWS() {
+        if (ws && (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN)) {
+            ws.close();
+        }
+
+        try {
+            ws = new WebSocket(wsUrl);
+        } catch (e) {
+            alert('WebSocket 地址无效：' + e.message);
+            return;
+        }
+
+        ws.onopen = () => {
+            reconnectAttempts = 0;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+            const roomId = document.getElementById('input-room').value;
+            ws.send(JSON.stringify({ type: 'join', name: playerName, room_id: roomId }));
+            addChatMsg('系统', `成功连接到系统，进入了 ${roomId} 房间！`, true);
+            showNotification('✅ 已连接');
+            
+            // 在获得正式 game_state 前，先用本名占位展示
+            document.getElementById('my-name').innerHTML = playerName + '<span style="color:#66bb6a; margin-left:4px; font-weight:bold;">*</span>';
+        };
+
+        ws.onmessage = (event) => {
+            try {
+                const msg = JSON.parse(event.data);
+                handleMessage(msg);
+            } catch (e) {
+                console.error('解析消息失败', e);
+            }
+        };
+
+        ws.onclose = () => {
+            if (intentionalClose) return;
+            addChatMsg('系统', '与服务器断开连接，正在尝试重连...', true);
+            showNotification('⚠️ 连接断开，重连中...');
+            scheduleReconnect();
+        };
+
+        ws.onerror = () => {
+            // onclose 会紧跟触发，重连逻辑在 onclose 中处理
+            if (reconnectAttempts === 0 && document.getElementById('login-screen').style.display !== 'none') {
+                alert('连接服务器失败，请检查地址！');
+            }
+        };
+    }
+
+    function scheduleReconnect() {
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+            addChatMsg('系统', '❌ 重连失败，已达最大重试次数。请刷新页面重新加入。', true);
+            showNotification('❌ 重连失败');
+            return;
+        }
+        // 指数退避：2s, 4s, 8s, 16s, 30s, 30s...
+        const delay = Math.min(BASE_RECONNECT_DELAY * Math.pow(2, reconnectAttempts), MAX_RECONNECT_DELAY);
+        reconnectAttempts++;
+        addChatMsg('系统', `第 ${reconnectAttempts} 次重连，${(delay/1000).toFixed(0)}秒后尝试...`, true);
+        reconnectTimer = setTimeout(() => {
+            connectWS();
+        }, delay);
+    }
+
+    // ========== 消息处理 ==========
+    function handleMessage(msg) {
+        const type = msg.type;
+
+        if (type === 'chat') {
+            const isSys = msg.sender === '系统';
+            addChatMsg(msg.sender, msg.content, isSys);
+            if (isSys && (msg.content.includes('获胜') || msg.content.includes('翻牌') || msg.content.includes('转牌') || msg.content.includes('河牌') || msg.content.includes('摊牌'))) {
+                showNotification(msg.content);
+            }
+            // 非系统消息 → 在玩家头像旁显示气泡
+            if (!isSys) {
+                showChatBubble(msg.sender, msg.content);
+            }
+
+        } else if (type === 'play_audio') {
+            const isSys = msg.sender === '系统';
+            if (msg.filename) {
+                const bgm = new Audio('/' + encodeURIComponent(msg.filename));
+                bgm.play().catch(e => console.error("Audio play failed:", e));
+            }
+            const displayTxt = msg.text || msg.filename;
+            addChatMsg(msg.sender, `🎵 播放了语音: ${displayTxt}`, isSys);
+            if (!isSys) {
+                showChatBubble(msg.sender, `🎵 ${displayTxt}`);
+            }
+
+        } else if (type === 'game_result') {
+            showGameResult(msg);
+
+        } else if (type === 'join_result') {
+            isOwner = msg.is_owner;
+            if (isOwner && (gamePhase === 'waiting' || gamePhase === 'showdown')) {
+                document.getElementById('btn-start').classList.remove('hidden');
+            }
+            // 设置自己区域的玩家名，用于聊天气泡定位
+            document.getElementById('my-area').dataset.playerName = playerName;
+            showNotification(msg.message);
+
+        } else if (type === 'owner_changed') {
+            isOwner = msg.is_owner;
+            if (isOwner) {
+                if (gamePhase === 'waiting' || gamePhase === 'showdown') {
+                    document.getElementById('btn-start').classList.remove('hidden');
+                }
+                showNotification('你现在是房主了！👑');
+            }
+
+        } else if (type === 'player_list') {
+            updatePlayerList(msg.players);
+
+        } else if (type === 'game_state') {
+            updatePlayerList(msg.players);
+            updateGameUI(msg);
+
+        } else if (type === 'error') {
+            showNotification('⚠️ ' + msg.message);
+        }
+    }
+
+    // ========== 游戏 UI 更新 ==========
+    function updateGameUI(state) {
+        const oldPhase = gamePhase;
+        gamePhase = state.phase;
+        const phaseNames = {
+            'waiting': '等待开始',
+            'preflop': '翻牌前',
+            'flop': '翻牌',
+            'turn': '转牌',
+            'river': '河牌',
+            'showdown': '摊牌'
+        };
+
+        document.getElementById('phase-label').textContent = '🎯 ' + (phaseNames[state.phase] || state.phase);
+        document.getElementById('pot-label').textContent = '💰 奖池: ' + state.pot;
+
+        // 检测是否是新进入 showdown
+        const isNewShowdown = (state.phase === 'showdown' && oldPhase !== 'showdown');
+
+        // 检测公共牌数量是否增加
+        const newCommunityCount = state.community_cards.length;
+        const hasNewCommunityCards = newCommunityCount > prevCommunityCount;
+
+        // 如果进入 showdown，播放闪光特效
+        if (isNewShowdown) {
+            triggerShowdownFlash();
+        }
+
+        // 公共牌
+        const ccDiv = document.getElementById('community-cards');
+        const tableLabel = document.getElementById('table-label');
+        if (state.phase === 'waiting') {
+            tableLabel.style.display = 'block';
+            ccDiv.innerHTML = '';
+        } else {
+            tableLabel.style.display = 'none';
+            let displayCards = [...state.community_cards];
+            // 补齐到5张牌（如果是背面用 '🂠'）
+            while (displayCards.length < 5) {
+                displayCards.push('🂠');
+            }
+            
+            const justStarted = (state.phase !== 'waiting' && oldPhase === 'waiting');
+            ccDiv.innerHTML = displayCards.map((c, idx) => {
+                const isRealCard = idx < state.community_cards.length;
+                const isNewRevealed = hasNewCommunityCards && isRealCard && idx >= prevCommunityCount;
+                
+                let animClass = '';
+                let delay = 0;
+                
+                if (justStarted) {
+                    animClass = 'card-deal-in';
+                    delay = idx * 0.1;
+                } else if (isNewRevealed) {
+                    animClass = 'card-flip';
+                    delay = (idx - prevCommunityCount) * 0.2;
+                }
+                
+                const cardHtml = createCardHTML(c, true, false, animClass, delay);
+                return `<div class="card-slot">${cardHtml}</div>`;
+            }).join('');
+        }
+
+        prevCommunityCount = newCommunityCount;
+
+        // 分离自己和对手
+        let myData = null;
+        const opponents = [];
+        for (const p of state.players) {
+            if (p.name === playerName) {
+                myData = p;
+            } else {
+                opponents.push(p);
+            }
+        }
+
+        // 更新对手
+        const oppDiv = document.getElementById('opponents-area');
+        oppDiv.innerHTML = opponents.map((p, pIdx) => {
+            const isActive = state.current_turn === p.name && !p.is_fold;
+            const classes = ['player-card'];
+            if (isActive) classes.push('active-turn');
+            if (p.is_fold) classes.push('folded');
+
+            // 检测这个玩家的牌是否从牌背变成了牌面
+            const prevHand = prevHandStates[p.name] || ['🂠', '🂠'];
+            const wasHidden = prevHand.every(c => c.includes('🂠'));
+            const isNowVisible = p.hand.some(c => !c.includes('🂠'));
+            const justRevealed = wasHidden && isNowVisible;
+
+            if (justRevealed && !p.is_fold) classes.push('showdown-reveal');
+
+            return `
+                <div class="${classes.join(' ')}" data-player-name="${p.name}" ${justRevealed ? `style="animation-delay: ${pIdx * 0.2}s"` : ''}>
+                    <div class="p-name">${p.is_owner ? '👑 ' : ''}${p.name}${p.is_fold ? ' (弃)' : ''}</div>
+                    <div class="p-cards">${p.hand.map((c, cIdx) => {
+                        const flipDelay = justRevealed ? (pIdx * 0.2 + cIdx * 0.15) : 0;
+                        return createCardHTML(c, false, false, justRevealed ? 'card-flip' : '', flipDelay, justRevealed);
+                    }).join('')}</div>
+                    <div class="p-chips">💰 ${p.chips}</div>
+                    ${p.current_bet > 0 ? `<div class="p-bet">下注: ${p.current_bet}</div>` : ''}
+                </div>
+            `;
+        }).join('');
+
+        // 更新自己
+        if (myData) {
+            const isMy = state.current_turn === playerName;
+            myTurn = isMy;
+
+            document.getElementById('my-name').innerHTML = (myData.is_owner ? '👑 ' : '') + myData.name + '<span style="color:#66bb6a; margin-left:4px; font-weight:bold;">*</span>' + (myData.is_fold ? ' (已弃牌)' : '');
+            document.getElementById('my-chips').textContent = '💰 ' + myData.chips;
+            document.getElementById('my-bet').textContent = myData.current_bet > 0 ? '下注: ' + myData.current_bet : '';
+
+            // 检测自己的牌是否刚发出来（从无牌/牌背变成真实牌面）
+            const myPrevHand = prevHandStates[playerName] || [];
+            const myWasHidden = myPrevHand.length === 0 || myPrevHand.every(c => c.includes('🂠'));
+            const myIsNowVisible = myData.hand.some(c => !c.includes('🂠'));
+            const myJustDealt = myWasHidden && myIsNowVisible && myData.hand.length > 0;
+
+            const myCardsDiv = document.getElementById('my-cards');
+            myCardsDiv.innerHTML = myData.hand.map((c, cIdx) => {
+                const flipDelay = myJustDealt ? (cIdx * 0.2) : 0;
+                return createCardHTML(c, false, true, myJustDealt ? 'card-flip' : '', flipDelay);
+            }).join('');
+
+            // 高亮
+            const myArea = document.querySelector('.my-area');
+            myArea.style.background = isMy && !myData.is_fold ? 'rgba(40, 80, 40, 0.5)' : 'transparent';
+            myArea.style.borderRadius = '16px';
+        }
+
+        // 保存当前所有玩家的手牌状态，下次更新时用于比对
+        for (const p of state.players) {
+            prevHandStates[p.name] = [...p.hand];
+        }
+        // 如果进入 waiting，清空状态以便下一局再触发动画
+        if (state.phase === 'waiting') {
+            prevHandStates = {};
+            prevCommunityCount = 0;
+        }
+        // 新游戏开始时（phase 从 waiting 进入游戏状态）隐藏结算面板
+        if (state.phase !== 'waiting' && state.phase !== 'showdown') {
+            hideGameResult();
+        }
+
+        // 按钮控制
+        const btnStart = document.getElementById('btn-start');
+        const btnFold = document.getElementById('btn-fold');
+        const btnCheck = document.getElementById('btn-check');
+        const btnCall = document.getElementById('btn-call');
+        const btnRaise = document.getElementById('btn-raise');
+        const raiseInput = document.getElementById('raise-input');
+        const btnAllin = document.getElementById('btn-allin');
+        const btnNewRound = document.getElementById('btn-new-round');
+
+        // 先全部隐藏
+        [btnStart, btnFold, btnCheck, btnCall, btnRaise, raiseInput, btnAllin, btnNewRound].forEach(el => el.classList.add('hidden'));
+
+        if (state.phase === 'waiting' || state.phase === 'showdown') {
+            if (isOwner) {
+                if (state.phase === 'waiting') btnStart.classList.remove('hidden');
+                btnNewRound.classList.remove('hidden');
+            }
+        } else {
+            if (myTurn) {
+                btnFold.classList.remove('hidden');
+                raiseInput.classList.remove('hidden');
+                btnRaise.classList.remove('hidden');
+                btnAllin.classList.remove('hidden');
+
+                // 显示 All-in 的筹码数
+                const myChips = myData ? myData.chips : 0;
+                btnAllin.textContent = `🔥 ALL IN (${myChips})`;
+
+                const maxBet = state.max_bet || 0;
+                const myBet = myData ? myData.current_bet : 0;
+                const bigBlind = state.big_blind || 20;
+                currentMaxBet = maxBet;
+                currentBigBlind = bigBlind;
+
+                // 设置加注输入框提示
+                raiseInput.placeholder = `加注额(最少${bigBlind})`;
+                raiseInput.min = bigBlind;
+
+                if (myBet < maxBet) {
+                    const callAmount = maxBet - myBet;
+                    btnCall.textContent = `✅ 跟注 (${callAmount})`;
+                    btnCall.classList.remove('hidden');
+                } else {
+                    btnCheck.classList.remove('hidden');
+                }
+            }
+        }
+    }
+
+    function createCardHTML(cardText, isCommunity = false, isMyCard = false, animClass = '', delay = 0, addGlow = false) {
+        const isBack = cardText.includes('🂠');
+        const isRed = cardText.includes('♥') || cardText.includes('♦');
+        let classes = ['card'];
+        if (isCommunity) classes.push('community');
+        if (isBack) classes.push('back');
+        else if (isRed) classes.push('red');
+        if (animClass) classes.push(animClass);
+        if (addGlow) classes.push('card-showdown-glow');
+
+        const style = delay > 0 ? `style="animation-delay: ${delay}s"` : '';
+        return `<span class="${classes.join(' ')}" ${style}>${cardText}</span>`;
+    }
+
+    // 摊牌闪光特效
+    function triggerShowdownFlash() {
+        const flash = document.createElement('div');
+        flash.className = 'showdown-flash';
+        document.body.appendChild(flash);
+        setTimeout(() => flash.remove(), 1000);
+    }
+
+    function updatePlayerList(players) {
+        const bar = document.getElementById('player-list-bar');
+        bar.innerHTML = players.map(p => {
+            const cls = p.is_owner ? 'pl-item owner' : 'pl-item';
+            const meStar = p.name === playerName ? '<span style="color:#66bb6a; margin-left:2px; font-weight:bold;">*</span>' : '';
+            return `<span class="${cls}">${p.is_owner ? '👑 ' : ''}${p.name}${meStar} 💰${p.chips}</span>`;
+        }).join('');
+    }
+
+    // ========== 操作 ==========
+    function sendAction(action) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'player_action', action: action }));
+        }
+    }
+
+    function doRaise() {
+        const input = document.getElementById('raise-input');
+        const raiseIncrement = parseInt(input.value);
+        const minRaiseIncrement = 5;
+        if (!raiseIncrement || raiseIncrement <= 0) {
+            showNotification(`请输入有效的加注金额！最少 ${minRaiseIncrement}`);
+            return;
+        }
+        if (raiseIncrement < minRaiseIncrement) {
+            showNotification(`加注增量至少为 ${minRaiseIncrement}`);
+            return;
+        }
+        // raise_to = 当前最大下注 + 加注增量
+        const raiseTo = currentMaxBet + raiseIncrement;
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'player_action', action: 'raise', amount: raiseTo }));
+            input.value = '';
+        }
+    }
+
+    function startGame() {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'start_game' }));
+        }
+    }
+
+    function newRound() {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'new_round' }));
+        }
+    }
+
+    // ========== 聊天 ==========
+    function toggleChat() {
+        document.getElementById('chat-panel').classList.toggle('open');
+    }
+
+    function addChatMsg(sender, content, isSys = false) {
+        const div = document.getElementById('chat-messages');
+        const cls = isSys ? 'sys-msg' : 'user-msg';
+        const meStar = (!isSys && sender === playerName) ? '<span style="color:#66bb6a; margin-left:2px; font-weight:bold;">*</span>' : '';
+        div.innerHTML += `<div class="${cls}"><b>${sender}${meStar}:</b> ${content}</div>`;
+        div.scrollTop = div.scrollHeight;
+    }
+
+    function sendChat() {
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (text && ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'chat', sender: playerName, content: text }));
+            input.value = '';
+        }
+    }
+
+    function sendAudio() {
+        const select = document.getElementById('audio-select');
+        const filename = select.value;
+        if (!filename || !ws || ws.readyState !== WebSocket.OPEN) return;
+        
+        const text = select.options[select.selectedIndex].text;
+        ws.send(JSON.stringify({ 
+            type: 'play_audio', 
+            sender: playerName, 
+            filename: filename,
+            text: text
+        }));
+        select.value = "";
+    }
+
+    // ========== 聊天气泡 ==========
+    function showChatBubble(senderName, content) {
+        // 找到对应的玩家元素
+        let targetEl = null;
+        const isMe = senderName === playerName;
+
+        if (isMe) {
+            targetEl = document.getElementById('my-area');
+        } else {
+            // 在对手区域查找
+            targetEl = document.querySelector(`.player-card[data-player-name="${senderName}"]`);
+        }
+
+        if (!targetEl) return;
+
+        // 移除已有的气泡
+        const existing = targetEl.querySelector('.chat-bubble');
+        if (existing) existing.remove();
+
+        // 创建气泡
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble' + (isMe ? ' my-bubble' : '');
+        // 限制显示长度
+        const displayText = content.length > 30 ? content.substring(0, 30) + '...' : content;
+        bubble.textContent = displayText;
+
+        targetEl.appendChild(bubble);
+        targetEl.classList.add('has-bubble');
+
+        // 3秒后执行消失动画并移除
+        setTimeout(() => {
+            bubble.classList.add('bubble-out');
+            setTimeout(() => {
+                if (bubble.parentNode) bubble.remove();
+                targetEl.classList.remove('has-bubble');
+            }, 300);
+        }, 3000);
+    }
+
+    // ========== 结算公告 ==========
+    function showGameResult(data) {
+        const overlay = document.getElementById('game-result-overlay');
+        const communityDiv = document.getElementById('result-community');
+        const playersDiv = document.getElementById('result-players');
+
+        // 公共牌
+        if (data.community_cards && data.community_cards.length > 0) {
+            communityDiv.innerHTML = '公共牌：' + data.community_cards.map(c => {
+                const isRed = c.includes('♥') || c.includes('♦');
+                return `<span class="card ${isRed ? 'red' : ''}">${c}</span>`;
+            }).join(' ');
+        } else {
+            communityDiv.innerHTML = '';
+        }
+
+        // 玩家列表
+        playersDiv.innerHTML = data.players.map(p => {
+            const classes = ['result-player'];
+            if (p.is_winner) classes.push('winner');
+            if (p.is_fold) classes.push('fold');
+
+            const handCards = p.hand || [];
+            const bestComboCards = p.best_combo || [];
+            let cardsHtml = '';
+
+            // 如果有最佳组合并且没有弃牌，则展示最佳5张
+            if (bestComboCards.length > 0 && !p.is_fold) {
+                cardsHtml = bestComboCards.map(c => {
+                    const isRed = c.includes('♥') || c.includes('♦');
+                    const isBack = c.includes('🂠');
+                    const isMyHand = handCards.includes(c);
+                    const inlineStyle = isMyHand ? '' : 'style="transform: scale(0.85); margin: 0 -3px; opacity: 0.9;"';
+                    return `<span class="card ${isBack ? 'back' : (isRed ? 'red' : '')}" ${inlineStyle}>${c}</span>`;
+                }).join('');
+            } else {
+                // 否则只展示手牌（如弃牌或未发完牌）
+                cardsHtml = handCards.map(c => {
+                    const isRed = c.includes('♥') || c.includes('♦');
+                    const isBack = c.includes('🂠');
+                    return `<span class="card ${isBack ? 'back' : (isRed ? 'red' : '')}">${c}</span>`;
+                }).join('');
+            }
+
+            const handName = p.hand_name || '';
+            let winInfo = '';
+            if (p.win_amount > 0) {
+                winInfo = `<span class="result-win-amount">+${p.win_amount} 💰</span>`;
+            } else if (p.total_bet > 0) {
+                winInfo = `<span class="result-lose-amount">-${p.total_bet} 💰</span>`;
+            }
+            const chipInfo = `<span class="result-chips">💰${p.chips}</span>`;
+            
+            const isMeMarkup = p.name === playerName ? `<span style="color:#66bb6a; font-weight:bold; margin-left:4px;">*</span>` : '';
+
+            return `
+                <div class="${classes.join(' ')}">
+                    <span class="result-player-name">${p.is_winner ? '🏆 ' : ''}${p.name}${isMeMarkup}</span>
+                    <span class="result-player-cards">${cardsHtml}</span>
+                    <span class="result-hand-name">${handName}</span>
+                    ${winInfo}
+                    ${chipInfo}
+                </div>
+            `;
+        }).join('');
+
+        overlay.classList.remove('hidden');
+    }
+
+    function hideGameResult() {
+        document.getElementById('game-result-overlay').classList.add('hidden');
+    }
+
+    // ========== 通知 ==========
+    function showNotification(text) {
+        const el = document.getElementById('notification');
+        el.textContent = text;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 2500);
+    }
+</script>
+</body>
+</html>
